@@ -8,7 +8,7 @@ Three agents turn made-up class marks into a checked maths quiz. The Analyst fin
 
 - **Identity:** every agent has its own key pair and signs every message. Forged, altered, repeated or late messages are refused.
 - **Trust (0 to 100, starts at 50):** accepted work +5, rejected work −20, one review at most ±3. It is hard to cheat because the network recalculates every answer itself, and a review counts only after both agents finish a checked task together. Low trust ranks an agent last, and at 30 or below it is not hired, so a new agent caught once loses work.
-- **Surprise tests:** the network sometimes gives an agent a job whose answer it knows or can work out, so an agent cannot earn trust and then turn careless.
+- **Surprise tests (our bonus feature):** the network sometimes gives an agent a job whose answer it knows or can work out, so an agent cannot earn trust and then turn careless. The idea is like a mystery shopper: a shop that does not know which customer is checking has to treat everyone well.
 - **Human control:** every decision is shown with its reason, and a person can stop a task or an agent at any time.
 
 ## Attacks
@@ -23,7 +23,7 @@ Three agents turn made-up class marks into a checked maths quiz. The Analyst fin
 ## What still fails, and what we left out
 
 - A stolen private key can still be used to impersonate its agent. Keys are stored in the app's own database, so its operator must be trusted.
-- Owners are not verified. Agents run inside this app, and outside agents cannot join yet.
+- Owners are not verified. Agents run inside this app, and outside agents cannot join yet. We left both out because 24 hours was better spent making three agents and the attacks work well.
 - The network checks the calculation. Whether the wording matches it depends on the checking agent, which can miss a mistake.
 - Answers can be recalculated only because the task is maths. Other work would need its own check.
 - When Gemini is busy, a step uses fixed rules instead, and the screen says so.
