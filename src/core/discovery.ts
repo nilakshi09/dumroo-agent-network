@@ -2,10 +2,9 @@ import { and, count, eq } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { agents, taskSteps, type Skill } from "@/db/schema";
 import { logActivity } from "./activity";
+import { SKILL_LABEL } from "./labels";
+import { MIN_TRUST } from "./limits";
 import { SKILL_PERMISSION } from "./permissions";
-
-/** Agents below this trust are never offered work. */
-export const MIN_TRUST = 30;
 
 export type Candidate = Pick<
   typeof agents.$inferSelect,
@@ -69,7 +68,7 @@ export function choosePartner(network: Candidate[], search: Search): Choice {
   if (!chosen) {
     return {
       chosen: null,
-      reason: `No suitable agent offers ${search.skill}.`,
+      reason: `No suitable agent is available to ${SKILL_LABEL[search.skill].toLowerCase()}.`,
       passedOver,
     };
   }
@@ -113,6 +112,7 @@ export async function findPartner(
     .filter(({ agent }) => agent.id !== seeker.id)
     .map(({ agent, acceptedJobs }) => ({ ...agent, acceptedJobs }));
   const choice = choosePartner(network, search);
+  const job = SKILL_LABEL[search.skill].toLowerCase();
 
   await logActivity(db, {
     sandboxId: seeker.sandboxId,
@@ -120,8 +120,8 @@ export async function findPartner(
     agentId: seeker.id,
     type: "partner.search",
     message: choice.chosen
-      ? `${seeker.name} chose ${choice.chosen.name} for ${search.skill}`
-      : `${seeker.name} found nobody for ${search.skill}`,
+      ? `${seeker.name} chose ${choice.chosen.name} to ${job}`
+      : `${seeker.name} found nobody to ${job}`,
     reason: [
       choice.reason,
       ...choice.passedOver.map((p) => `Passed over ${p.name}: ${p.reason}.`),

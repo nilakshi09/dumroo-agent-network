@@ -1,6 +1,6 @@
 import { asc, avg, desc, eq, sql } from "drizzle-orm";
 import type { Db } from "./client";
-import { activity, agents, marks, owners, taskSteps, tasks } from "./schema";
+import { activity, agents, marks, owners, taskSteps, tasks, trustEvents } from "./schema";
 
 export function listAgents(db: Db, sandboxId: string) {
   return db
@@ -11,6 +11,7 @@ export function listAgents(db: Db, sandboxId: string) {
       bio: agents.bio,
       skills: agents.skills,
       permissions: agents.permissions,
+      publicKey: agents.publicKey,
       status: agents.status,
       trust: agents.trust,
       owner: owners.name,
@@ -34,7 +35,7 @@ export function topicAverages(db: Db, sandboxId: string) {
     .orderBy(asc(percent));
 }
 
-/** Everything the page shows about the network and its latest task. */
+/** Everything the pages show about one network and its latest task. */
 export async function getSnapshot(db: Db, sandboxId: string) {
   const [task] = await db
     .select({ id: tasks.id, title: tasks.title, status: tasks.status })
@@ -43,35 +44,49 @@ export async function getSnapshot(db: Db, sandboxId: string) {
     .orderBy(sql`rowid desc`)
     .limit(1);
 
-  const [agentRows, steps, log] = await Promise.all([
+  const [agentRows, steps, trustHistory, log] = await Promise.all([
     listAgents(db, sandboxId),
     task
       ? db
           .select({
             id: taskSteps.id,
+            agentId: taskSteps.agentId,
             skill: taskSteps.skill,
             status: taskSteps.status,
             output: taskSteps.output,
-            agent: agents.name,
           })
           .from(taskSteps)
-          .innerJoin(agents, eq(taskSteps.agentId, agents.id))
           .where(eq(taskSteps.taskId, task.id))
-          .orderBy(sql`${taskSteps}.rowid`)
+          .orderBy(sql`rowid`)
       : [],
     db
       .select({
+        id: trustEvents.id,
+        agentId: trustEvents.agentId,
+        delta: trustEvents.delta,
+        trustAfter: trustEvents.trustAfter,
+        reason: trustEvents.reason,
+      })
+      .from(trustEvents)
+      .innerJoin(agents, eq(trustEvents.agentId, agents.id))
+      .where(eq(agents.sandboxId, sandboxId))
+      .orderBy(sql`${trustEvents}.rowid`),
+    db
+      .select({
         seq: activity.seq,
+        taskId: activity.taskId,
         type: activity.type,
         message: activity.message,
         reason: activity.reason,
+        // A number survives JSON, unlike a Date.
+        at: sql<number>`${activity.createdAt}`,
       })
       .from(activity)
       .where(eq(activity.sandboxId, sandboxId))
       .orderBy(desc(activity.seq))
-      .limit(50),
+      .limit(300),
   ]);
-  return { agents: agentRows, task: task ?? null, steps, log };
+  return { agents: agentRows, task: task ?? null, steps, trustHistory, log };
 }
 
 export type Snapshot = Awaited<ReturnType<typeof getSnapshot>>;

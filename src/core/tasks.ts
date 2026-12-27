@@ -256,7 +256,7 @@ export async function submitWork(
     taskId: step.taskId,
     agentId: agent.id,
     type: "work.submitted",
-    message: `${agent.name} handed in its ${step.skill} work`,
+    message: `${agent.name} handed in its work`,
   });
   await checkWork(db, sandboxId, saved);
   return { ok: true };

@@ -1,6 +1,6 @@
 import { runAttack } from "@/attacks";
 import { getDb } from "@/db/client";
-import { LOCAL_SANDBOX } from "@/db/sandbox";
+import { currentSandbox } from "@/app/sandbox";
 
 /** Runs one attack on a separate copy of the network and reports the result. */
 export async function POST(
@@ -8,7 +8,8 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
-  const report = await runAttack(getDb(), LOCAL_SANDBOX, id);
+  const sandboxId = await currentSandbox();
+  const report = await runAttack(getDb(), sandboxId, id);
   if (!report) return Response.json({ error: "Unknown attack" }, { status: 404 });
   return Response.json(report);
 }

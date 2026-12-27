@@ -1,3 +1,4 @@
+import { START_TRUST } from "../core/limits";
 import { sql } from "drizzle-orm";
 import {
   index,
@@ -68,7 +69,7 @@ export const agents = sqliteTable(
       .notNull()
       .default("active"),
     /** 0 to 100. Every change is explained by a row in trust_events. */
-    trust: real("trust").notNull().default(50),
+    trust: real("trust").notNull().default(START_TRUST),
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex("agents_sandbox_handle_idx").on(t.sandboxId, t.handle)],

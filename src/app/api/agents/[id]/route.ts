@@ -2,7 +2,7 @@ import { z } from "zod";
 import { setAgentStatus } from "@/core/tasks";
 import { getDb } from "@/db/client";
 import { getSnapshot } from "@/db/queries";
-import { LOCAL_SANDBOX } from "@/db/sandbox";
+import { currentSandbox } from "@/app/sandbox";
 
 const bodySchema = z.object({ status: z.enum(["active", "stopped"]) });
 
@@ -19,6 +19,7 @@ export async function PATCH(
     );
   const { id } = await params;
   const db = getDb();
-  await setAgentStatus(db, LOCAL_SANDBOX, id, body.data.status);
-  return Response.json(await getSnapshot(db, LOCAL_SANDBOX));
+  const sandboxId = await currentSandbox();
+  await setAgentStatus(db, sandboxId, id, body.data.status);
+  return Response.json(await getSnapshot(db, sandboxId));
 }

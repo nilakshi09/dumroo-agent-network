@@ -8,14 +8,16 @@
     "start": "next start",
     "lint": "eslint",
     "db:generate": "drizzle-kit generate",
-    "setup": "tsx scripts/setup.ts",
     "test": "vitest run",
     "typecheck": "next typegen && tsc --noEmit",
     "attacks": "tsx scripts/attack.ts",
     "attack:impersonation": "tsx scripts/attack.ts impersonation",
     "attack:fake-reviews": "tsx scripts/attack.ts fake-reviews",
     "attack:bad-work": "tsx scripts/attack.ts bad-work",
-    "attack:collusion": "tsx scripts/attack.ts collusion"
+    "attack:collusion": "tsx scripts/attack.ts collusion",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "predev": "npm run -s db:migrate",
+    "prestart": "npm run -s db:migrate"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",

@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { agentKeys, agents, marks, owners } from "@/db/schema";
 import { listAgents, topicAverages } from "@/db/queries";
-import { resetSandbox } from "@/db/seed";
+import { ensureSandbox, resetSandbox } from "@/db/seed";
 import { createTestDb } from "./helpers";
 
 test("seeds five agents with distinct owners and keys", async () => {
@@ -48,4 +48,14 @@ test("agent profiles never include a private key", async () => {
   const db = await createTestDb();
   await resetSandbox(db, "a");
   expect(JSON.stringify(await listAgents(db, "a"))).not.toContain("PRIVATE");
+});
+
+test("simultaneous first visits create one network and keep later changes", async () => {
+  const db = await createTestDb();
+  await Promise.all([1, 2, 3].map(() => ensureSandbox(db, "visitor")));
+  expect(await db.$count(agents)).toBe(5);
+
+  await db.update(agents).set({ trust: 80 });
+  await ensureSandbox(db, "visitor");
+  expect((await listAgents(db, "visitor")).every((a) => a.trust === 80)).toBe(true);
 });

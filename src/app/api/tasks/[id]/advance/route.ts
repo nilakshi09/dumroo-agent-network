@@ -1,7 +1,7 @@
 import { advanceTask } from "@/agents/runner";
 import { getDb } from "@/db/client";
 import { getSnapshot } from "@/db/queries";
-import { LOCAL_SANDBOX } from "@/db/sandbox";
+import { currentSandbox } from "@/app/sandbox";
 
 /** Lets the agents make one move. */
 export async function POST(
@@ -10,6 +10,7 @@ export async function POST(
 ) {
   const { id } = await params;
   const db = getDb();
-  await advanceTask(db, LOCAL_SANDBOX, id);
-  return Response.json(await getSnapshot(db, LOCAL_SANDBOX));
+  const sandboxId = await currentSandbox();
+  await advanceTask(db, sandboxId, id);
+  return Response.json(await getSnapshot(db, sandboxId));
 }

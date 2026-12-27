@@ -1,7 +1,7 @@
 import { endTask } from "@/core/tasks";
 import { getDb } from "@/db/client";
 import { getSnapshot } from "@/db/queries";
-import { LOCAL_SANDBOX } from "@/db/sandbox";
+import { currentSandbox } from "@/app/sandbox";
 
 /** A person stops the whole task. */
 export async function POST(
@@ -10,6 +10,7 @@ export async function POST(
 ) {
   const { id } = await params;
   const db = getDb();
-  await endTask(db, LOCAL_SANDBOX, id, "stopped", "A person pressed Stop.");
-  return Response.json(await getSnapshot(db, LOCAL_SANDBOX));
+  const sandboxId = await currentSandbox();
+  await endTask(db, sandboxId, id, "stopped", "A person pressed Stop.");
+  return Response.json(await getSnapshot(db, sandboxId));
 }

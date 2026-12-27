@@ -64,6 +64,6 @@ test("finds a partner on the live network and logs why", async () => {
 
   expect(choice.chosen?.handle).toBe("quiz-maker-backup");
   const [entry] = await db.select().from(activity);
-  expect(entry.message).toBe("Analyst chose Practice Builder for write-quiz");
+  expect(entry.message).toBe("Analyst chose Practice Builder to write the quiz");
   expect(entry.reason).toContain("70 against 50 for Quiz Maker");
 });
