@@ -5,6 +5,8 @@ import { demoBrain } from "./demo-brain";
 const URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
 /** Must stay well under the task lock and the server's own time limit. */
 const TIMEOUT_MS = 20_000;
+/** Gemini is often busy for only a moment, so a server error gets one more try. */
+const RETRY_AFTER_MS = 1_000;
 
 const text = { type: "string" };
 
@@ -48,25 +50,32 @@ export function createGeminiBrain(
     input: string,
     schema: object,
   ): Promise<unknown> {
-    const response = await fetch(URL, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-goog-api-key": apiKey,
-        "api-revision": "2026-05-20",
-      },
-      body: JSON.stringify({
-        model,
-        input,
-        system_instruction: system,
-        generation_config: { thinking_level: "low" },
-        response_format: { type: "text", mime_type: "application/json", schema },
-        store: false,
-      }),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    }).catch(() => {
-      throw new BrainUnavailable("Gemini did not answer in time.");
-    });
+    const send = () =>
+      fetch(URL, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-goog-api-key": apiKey,
+          "api-revision": "2026-05-20",
+        },
+        body: JSON.stringify({
+          model,
+          input,
+          system_instruction: system,
+          generation_config: { thinking_level: "low" },
+          response_format: { type: "text", mime_type: "application/json", schema },
+          store: false,
+        }),
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      }).catch(() => {
+        throw new BrainUnavailable("Gemini did not answer in time.");
+      });
+
+    let response = await send();
+    if (response.status >= 500) {
+      await new Promise((done) => setTimeout(done, RETRY_AFTER_MS));
+      response = await send();
+    }
 
     if (response.status === 429)
       throw new BrainUnavailable("The free Gemini limit has been reached.");

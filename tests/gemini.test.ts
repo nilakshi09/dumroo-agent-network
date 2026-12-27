@@ -51,7 +51,24 @@ test.each([
   await expect(brain.writeQuiz("Ratios", "x")).rejects.toThrow(BrainUnavailable);
 });
 
-test("falls back to demo rules, says so, and still finishes", async () => {
+test("tries once more when Gemini is busy, but not when the limit is reached", async () => {
+  const quiz = { questions: [] };
+  let calls = 0;
+  mockFetch(() =>
+    ++calls === 1 ? new Response("", { status: 503 }) : reply(quiz),
+  );
+  expect(await brain.writeQuiz("Ratios", "x")).toEqual({
+    topic: "Ratios",
+    ...quiz,
+  });
+  expect(calls).toBe(2);
+
+  const limited = mockFetch(() => new Response("", { status: 429 }));
+  await expect(brain.writeQuiz("Ratios", "x")).rejects.toThrow(BrainUnavailable);
+  expect(limited).toHaveBeenCalledTimes(1);
+});
+
+test("falls back to fixed rules, says so, and still finishes", async () => {
   mockFetch(() => new Response("", { status: 429 }));
   const { db } = await createNetwork();
   const taskId = await createTask(db, SANDBOX);
