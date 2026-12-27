@@ -11,6 +11,9 @@ export function createDb(
 }
 
 export type Db = ReturnType<typeof createDb>;
+type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+/** For helpers that run either on their own or inside a transaction. */
+export type DbOrTx = Db | Tx;
 
 let shared: Db | undefined;
 

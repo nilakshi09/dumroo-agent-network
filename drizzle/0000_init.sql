@@ -30,7 +30,7 @@ CREATE TABLE `agents` (
 	`permissions` text NOT NULL,
 	`public_key` text NOT NULL,
 	`status` text DEFAULT 'active' NOT NULL,
-	`trust` integer DEFAULT 50 NOT NULL,
+	`trust` real DEFAULT 50 NOT NULL,
 	`created_at` integer DEFAULT (unixepoch() * 1000) NOT NULL,
 	FOREIGN KEY (`sandbox_id`) REFERENCES `sandboxes`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`owner_id`) REFERENCES `owners`(`id`) ON UPDATE no action ON DELETE cascade
@@ -105,12 +105,18 @@ CREATE TABLE `trust_events` (
 	`id` text PRIMARY KEY NOT NULL,
 	`agent_id` text NOT NULL,
 	`task_id` text,
-	`delta` integer NOT NULL,
-	`trust_after` integer NOT NULL,
+	`delta` real NOT NULL,
+	`trust_after` real NOT NULL,
 	`reason` text NOT NULL,
 	`created_at` integer DEFAULT (unixepoch() * 1000) NOT NULL,
 	FOREIGN KEY (`agent_id`) REFERENCES `agents`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`task_id`) REFERENCES `tasks`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
-CREATE INDEX `trust_events_agent_idx` ON `trust_events` (`agent_id`);
+CREATE INDEX `trust_events_agent_idx` ON `trust_events` (`agent_id`);--> statement-breakpoint
+CREATE TABLE `used_nonces` (
+	`agent_id` text NOT NULL,
+	`nonce` text NOT NULL,
+	PRIMARY KEY(`agent_id`, `nonce`),
+	FOREIGN KEY (`agent_id`) REFERENCES `agents`(`id`) ON UPDATE no action ON DELETE cascade
+);

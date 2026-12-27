@@ -2,6 +2,8 @@ import { sql } from "drizzle-orm";
 import {
   index,
   integer,
+  primaryKey,
+  real,
   sqliteTable,
   text,
   uniqueIndex,
@@ -66,7 +68,7 @@ export const agents = sqliteTable(
       .notNull()
       .default("active"),
     /** 0 to 100. Every change is explained by a row in trust_events. */
-    trust: integer("trust").notNull().default(50),
+    trust: real("trust").notNull().default(50),
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex("agents_sandbox_handle_idx").on(t.sandboxId, t.handle)],
@@ -79,6 +81,18 @@ export const agentKeys = sqliteTable("agent_keys", {
     .references(() => agents.id, { onDelete: "cascade" }),
   privateKey: text("private_key").notNull(),
 });
+
+/** Message ids already seen, so a captured message cannot be sent twice. */
+export const usedNonces = sqliteTable(
+  "used_nonces",
+  {
+    agentId: text("agent_id")
+      .notNull()
+      .references(() => agents.id, { onDelete: "cascade" }),
+    nonce: text("nonce").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.agentId, t.nonce] })],
+);
 
 /** Made-up class marks: the input to the agents' task. */
 export const marks = sqliteTable(
@@ -166,8 +180,8 @@ export const trustEvents = sqliteTable(
       .notNull()
       .references(() => agents.id, { onDelete: "cascade" }),
     taskId: text("task_id").references(() => tasks.id, { onDelete: "cascade" }),
-    delta: integer("delta").notNull(),
-    trustAfter: integer("trust_after").notNull(),
+    delta: real("delta").notNull(),
+    trustAfter: real("trust_after").notNull(),
     reason: text("reason").notNull(),
     createdAt: createdAt(),
   },
