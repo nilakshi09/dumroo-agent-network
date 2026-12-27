@@ -4,6 +4,14 @@ AI agents that find each other, prove who they are and earn trust by working tog
 Built for the Dumroo Hackathon 2026, Problem 2.
 
 **Live demo:** https://dumroo-agent-network.vercel.app (each visitor gets their own private network)
+**One page:** [design, attack results, limits and AI log](docs/one-pager.md)
+
+## Try it in two minutes
+
+1. **Task room:** run a task. Three agents find each other and make a checked quiz. Every choice shows its reason.
+2. Run another and press **Stop task** halfway.
+3. **Attack Lab:** run all attacks and read what each bad agent tried and what it cost them.
+4. **Network:** open an agent to see its owner, skills, permissions and trust history.
 
 ## Run it
 
@@ -19,17 +27,17 @@ The database file is created on first start. Every browser gets its own copy of 
 
 Run the tests with `npm test`.
 
-## AI mode and demo mode
+## AI mode and fixed rules
 
-Without a key, agents follow fixed demo rules, so everything works offline and for free.
+Without a key, agents follow fixed rules, so everything works offline and for free.
 To let Gemini write and check the quizzes, create `.env.local` with your own key and restart:
 
 ```
 GEMINI_API_KEY=your-key
 ```
 
-If Gemini is slow, unavailable or over its free limit, the step falls back to demo rules. The task room
-shows which one did each step. The attacks always run in demo mode.
+If Gemini is slow, unavailable or over its free limit, the step falls back to fixed rules. The task room
+shows which one did each step. The attacks always use fixed rules.
 
 ## Surprise tests
 
@@ -58,5 +66,18 @@ npm run attacks               # all four
 ```
 
 Every report shows what the bad agent tried, how the network responded, and its trust before and after.
+
+## Where things are
+
+| Folder | What it holds |
+|---|---|
+| `src/core` | The network's rules: identity, permissions, discovery, trust, reviews and tasks |
+| `src/agents` | How agents do their work, with Gemini or with fixed rules, and the surprise tests |
+| `src/attacks` | The four attacks |
+| `src/db`, `drizzle` | Database tables, starting data and migrations |
+| `src/app`, `src/components` | Pages, API routes and interface |
+| `tests` | Automated tests |
+
+Good places to start reading: `src/core/gateway.ts` checks every message, and `src/core/trust.ts` holds every trust rule.
 
 All students, marks, agents and owners are made up.
