@@ -29,6 +29,10 @@ export const quizSchema = z
 
 export const verdictSchema = z.object({
   answers: z.array(z.string().max(20)).length(QUESTIONS_PER_QUIZ),
+  /** Numbers of questions whose wording does not match their calculation. */
+  mismatched: z
+    .array(z.number().int().min(1).max(QUESTIONS_PER_QUIZ))
+    .default([]),
 });
 
 export type Analysis = z.infer<typeof analysisSchema>;

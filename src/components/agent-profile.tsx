@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import type { Permission } from "@/db/schema";
 import { PERMISSION_LABEL, SKILL_LABEL } from "@/core/labels";
 import { useNetwork } from "./network-provider";
@@ -14,11 +15,16 @@ export function AgentProfile({
   handle: string;
   allPermissions: Permission[];
 }) {
-  const { agents, trustHistory, setAgentStatus } = useNetwork();
+  const { agents, log, trustHistory, setAgentStatus, testAgent } = useNetwork();
+  const [testing, setTesting] = useState(false);
   const agent = agents.find((a) => a.handle === handle);
   if (!agent) return null;
 
   const active = agent.status === "active";
+  const lastTest = log.find(
+    (e) => e.agentId === agent.id && e.type.startsWith("test."),
+  );
+  const passed = lastTest?.type === "test.passed";
   const history = trustHistory.filter((e) => e.agentId === agent.id);
   // The middle of the key, without the header every key shares.
   const key = agent.publicKey.replace(/-----[^-]+-----|\s/g, "").slice(16);
@@ -92,7 +98,33 @@ export function AgentProfile({
         </Panel>
 
         <Panel>
-          <h2 className="text-xl font-semibold">Trust over time</h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-xl font-semibold">Trust over time</h2>
+            <Button
+              disabled={testing || !active}
+              onClick={async () => {
+                setTesting(true);
+                await testAgent(agent.id);
+                setTesting(false);
+              }}
+            >
+              {testing ? "Testing…" : "Give a surprise test"}
+            </Button>
+          </div>
+          <p className="mt-2 text-sm text-muted">
+            A surprise test looks like a normal job, but the network already
+            knows the answer. Failing costs as much as bad work.
+          </p>
+          <div aria-live="polite">
+            {lastTest && (
+              <p key={lastTest.seq} className="mt-3 text-sm">
+                <Status tone={passed ? "good" : "bad"}>
+                  {passed ? "Passed the last test" : "Failed the last test"}
+                </Status>{" "}
+                {lastTest.reason}
+              </p>
+            )}
+          </div>
           {history.length === 0 ? (
             <p className="mt-4 text-muted">
               Nothing has changed yet. Trust moves once this agent&apos;s work is

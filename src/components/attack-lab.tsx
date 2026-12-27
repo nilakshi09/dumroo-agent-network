@@ -33,7 +33,8 @@ export function AttackLab({ attacks }: { attacks: AttackInfo[] }) {
       <div className="flex flex-wrap items-end justify-between gap-6">
         <PageTitle title="Attack Lab">
           Send bad agents at the network and see what it does. Each attack runs
-          on its own fresh copy, so your network is not affected.
+          on its own fresh copy in demo mode, so results are the same every time
+          and your network is not affected.
         </PageTitle>
         <Button
           variant="primary"

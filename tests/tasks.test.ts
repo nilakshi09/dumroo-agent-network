@@ -95,7 +95,10 @@ test("a verifier that gets answers wrong cannot fail a good quiz", async () => {
   const { db } = await createNetwork();
   const taskId = await createTask(db, SANDBOX);
   const lazy = oneBadAgent("verifier", {
-    verifyQuiz: async (questions) => ({ answers: questions.map(() => "1") }),
+    verifyQuiz: async (questions) => ({
+      answers: questions.map(() => "1"),
+      mismatched: [],
+    }),
   });
   await run(db, taskId, lazy);
 

@@ -7,7 +7,7 @@ import { Button, PageTitle, Panel } from "./ui";
 
 const FILTERS = [
   { label: "Everything", matches: () => true },
-  { label: "Work", matches: (t: string) => /^(work|task)\./.test(t) },
+  { label: "Work", matches: (t: string) => /^(work|task|test|model)\./.test(t) },
   { label: "Hiring", matches: (t: string) => t === "partner.search" },
   { label: "Reviews", matches: (t: string) => t.startsWith("review.") },
   {

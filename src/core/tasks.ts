@@ -191,7 +191,11 @@ export async function hire(
   return { ok: true };
 }
 
-const submissionSchema = z.object({ stepId: z.string(), output: z.unknown() });
+const submissionSchema = z.object({
+  stepId: z.string(),
+  output: z.unknown(),
+  source: z.enum(["gemini", "demo"]).optional(),
+});
 
 /** Takes finished work, but only from the agent it was assigned to. */
 export async function submitWork(
@@ -206,7 +210,7 @@ export async function submitWork(
   const body = submissionSchema.safeParse(message.body);
   if (!body.success)
     return { ok: false, reason: "This is not a valid submission." };
-  const { stepId, output } = body.data;
+  const { stepId, output, source } = body.data;
 
   const [assignment] = await db
     .select({ step: taskSteps })
@@ -240,7 +244,7 @@ export async function submitWork(
 
   const [saved] = await db
     .update(taskSteps)
-    .set({ output: parsed.data })
+    .set({ output: parsed.data, source })
     .where(
       and(
         eq(taskSteps.id, stepId),
@@ -323,7 +327,7 @@ async function checkWork(db: Db, sandboxId: string, step: Step) {
     if (!quizStep) return;
     const { questions }: Quiz = quizSchema.parse(quizStep.output);
 
-    const { answers } = verdictSchema.parse(step.output);
+    const { answers, mismatched } = verdictSchema.parse(step.output);
     const verifier = checkAnswers(questions, answers);
     await settleStep(db, step.id, verifier.passed, verifier.reason);
     // A verifier that cannot solve the quiz does not get to judge it.
@@ -333,16 +337,29 @@ async function checkWork(db: Db, sandboxId: string, step: Step) {
       questions,
       questions.map((q) => q.answer),
     );
+    if (quiz.passed && mismatched.length > 0) {
+      // Only the verifier can judge wording, so its word is enough to have the
+      // quiz rewritten, but not to cost the writer any trust.
+      await cancelStep(
+        db,
+        sandboxId,
+        quizStep,
+        "The quiz was sent back to be rewritten by another agent",
+        `The checker says the wording does not match the calculation in question ${mismatched.join(", ")}. The network cannot prove this, so no trust was lost.`,
+      );
+      return;
+    }
     await settleStep(db, quizStep.id, quiz.passed, quiz.reason);
   }
 }
 
-/** Cancels work held by an agent a person has stopped, without blame. */
+/** Takes work back from an agent without blame, so its trust is unchanged. */
 export async function cancelStep(
   db: Db,
   sandboxId: string,
   step: Step,
-  agentName: string,
+  message: string,
+  reason: string,
 ) {
   const cancelled = await db
     .update(taskSteps)
@@ -355,8 +372,8 @@ export async function cancelStep(
     taskId: step.taskId,
     agentId: step.agentId,
     type: "work.cancelled",
-    message: `${agentName}'s work was handed back`,
-    reason: `A person stopped ${agentName}. Its trust is unchanged.`,
+    message,
+    reason,
   });
 }
 

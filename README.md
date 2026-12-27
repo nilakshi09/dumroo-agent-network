@@ -17,6 +17,24 @@ The database file is created on first start. Every browser gets its own copy of 
 
 Run the tests with `npm test`.
 
+## AI mode and demo mode
+
+Without a key, agents follow fixed demo rules, so everything works offline and for free.
+To let Gemini write and check the quizzes, create `.env.local` with your own key and restart:
+
+```
+GEMINI_API_KEY=your-key
+```
+
+If Gemini is slow, unavailable or over its free limit, the step falls back to demo rules. The task room
+shows which one did each step. The attacks always run in demo mode.
+
+## Surprise tests
+
+After about one in three completed tasks, the network gives a random agent a job whose answer it already
+knows. The agent sees a normal job. Failing costs as much trust as bad work. Passing helps a distrusted agent
+recover slowly, but never lifts it above the starting trust. You can also start one from an agent's profile.
+
 ## Run the attacks
 
 Each attack gets its own fresh copy of the network, so results are the same every time.

@@ -11,6 +11,8 @@ export const TRUST_FOR_ACCEPTED_WORK = 5;
 export const TRUST_FOR_REJECTED_WORK = -20;
 /** For signing a message that tries to take over another agent's work. */
 export const TRUST_FOR_TAKEOVER = -20;
+/** For passing a surprise test, but only back up to where everyone starts. */
+export const TRUST_FOR_PASSED_TEST = 2;
 /** For praise an owner arranges for its own agent. Applied every time. */
 export const TRUST_FOR_SELF_PRAISE = -5;
 

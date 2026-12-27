@@ -18,6 +18,7 @@ import { topicAverages } from "@/db/queries";
 import { agents, type Skill } from "@/db/schema";
 import type { Brain } from "./brain";
 import { demoBrain } from "./demo-brain";
+import { think } from "./think";
 
 export type Move =
   | { kind: "work"; step: Step }
@@ -45,7 +46,7 @@ export function nextMove(steps: Step[]): Move {
   return { kind: "hire", by: quiz, skill: "verify-quiz" };
 }
 
-const SUBMIT_AS: Record<Skill, MessageType> = {
+export const SUBMIT_AS: Record<Skill, MessageType> = {
   "analyse-marks": "analysis.submit",
   "write-quiz": "quiz.submit",
   "verify-quiz": "verdict.submit",
@@ -55,19 +56,26 @@ export type BrainFor = (agent: { id: string; handle: string }) => Brain;
 
 /**
  * Moves a task forward by exactly one move, then returns. A person can stop the
- * task or any agent between moves.
+ * task or any agent between moves. Returns true if this move completed the task.
  */
 export async function advanceTask(
   db: Db,
   sandboxId: string,
   taskId: string,
   brainFor: BrainFor = () => demoBrain,
-): Promise<void> {
+): Promise<boolean> {
   const task = await lockTask(db, sandboxId, taskId);
-  if (!task) return;
+  if (!task) return false;
   try {
     const steps = await listSteps(db, taskId);
-    await makeMove(db, sandboxId, taskId, steps, nextMove(steps), brainFor);
+    return await makeMove(
+      db,
+      sandboxId,
+      taskId,
+      steps,
+      nextMove(steps),
+      brainFor,
+    );
   } finally {
     await unlockTask(db, taskId);
   }
@@ -80,10 +88,10 @@ async function makeMove(
   steps: Step[],
   move: Move,
   brainFor: BrainFor,
-) {
+): Promise<boolean> {
   if (move.kind === "give-up") {
     await endTask(db, sandboxId, taskId, "failed", move.reason);
-    return;
+    return false;
   }
 
   if (move.kind === "finish") {
@@ -95,7 +103,7 @@ async function makeMove(
       "Every piece of work was checked and accepted.",
     );
     if (finished) await exchangeReviews(db, sandboxId, taskId, steps);
-    return;
+    return finished;
   }
 
   const actingStep = move.kind === "work" ? move.step : move.by;
@@ -109,9 +117,15 @@ async function makeMove(
       const reason = `A person stopped ${agent.name}, which leads this task.`;
       await endTask(db, sandboxId, taskId, "stopped", reason);
     } else {
-      await cancelStep(db, sandboxId, actingStep, agent.name);
+      await cancelStep(
+        db,
+        sandboxId,
+        actingStep,
+        `${agent.name}'s work was handed back`,
+        `A person stopped ${agent.name}. Its trust is unchanged.`,
+      );
     }
-    return;
+    return false;
   }
 
   if (move.kind === "hire") {
@@ -121,45 +135,56 @@ async function makeMove(
     });
     const hired = await hire(db, sandboxId, request);
     if (!hired.ok) await endTask(db, sandboxId, taskId, "failed", hired.reason);
-    return;
+    return false;
   }
 
-  const output = await doWork(db, sandboxId, steps, move.step, brainFor(agent));
+  const work = await prepareWork(db, sandboxId, steps, move.step);
+  const { output, source } = await think(
+    db,
+    { sandboxId, taskId, agent },
+    brainFor(agent),
+    work,
+  );
   const submission = await signAs(db, agent.id, SUBMIT_AS[move.step.skill], {
     stepId: move.step.id,
     output,
+    // Finding the lowest average never uses the AI model.
+    source: move.step.skill === "analyse-marks" ? "demo" : source,
   });
   await submitWork(db, sandboxId, submission);
+  return false;
 }
 
-/** Gives the agent's brain only the input its step needs. */
-async function doWork(
+/** Collects only the input this step needs. The agent's brain does the rest. */
+async function prepareWork(
   db: Db,
   sandboxId: string,
   steps: Step[],
   step: Step,
-  brain: Brain,
-): Promise<unknown> {
+): Promise<(brain: Brain) => Promise<unknown>> {
   if (step.skill === "analyse-marks") {
     const request = await signAs(db, step.agentId, "marks.read", {});
     const allowed = await receive(db, sandboxId, request);
-    if (!allowed.ok) return null;
-    return brain.analyse(await topicAverages(db, sandboxId));
+    if (!allowed.ok) return async () => null;
+    const averages = await topicAverages(db, sandboxId);
+    return (brain) => brain.analyse(averages);
   }
 
   if (step.skill === "write-quiz") {
     const analysis = steps.find((s) => s.skill === "analyse-marks");
     const { topic } = analysisSchema.parse(analysis?.output);
-    return brain.writeQuiz(topic, step.id);
+    return (brain) => brain.writeQuiz(topic, step.id);
   }
 
   const quizStep = steps.findLast(
     (s) => s.skill === "write-quiz" && s.status === "running",
   );
   const { questions } = quizSchema.parse(quizStep?.output);
-  return brain.verifyQuiz(
-    questions.map(({ prompt, expression }) => ({ prompt, expression })),
-  );
+  const unanswered = questions.map(({ prompt, expression }) => ({
+    prompt,
+    expression,
+  }));
+  return (brain) => brain.verifyQuiz(unanswered);
 }
 
 /** Teammates rate each other on whether the work passed its checks. */

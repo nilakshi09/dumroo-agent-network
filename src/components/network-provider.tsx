@@ -18,6 +18,8 @@ type Network = Snapshot & {
   startTask(): Promise<void>;
   stopTask(): Promise<void>;
   setAgentStatus(id: string, status: "active" | "stopped"): Promise<void>;
+  /** Gives an agent a job whose answer the network already knows. */
+  testAgent(id: string): Promise<void>;
   reset(): Promise<void>;
   /** Clears an error, which also lets a running task continue. */
   retry(): void;
@@ -95,6 +97,7 @@ export function NetworkProvider({
         stopTask: () => act(`/api/tasks/${taskId}/stop`),
         setAgentStatus: (id, status) =>
           act(`/api/agents/${id}`, "PATCH", { status }),
+        testAgent: (id) => act(`/api/agents/${id}/test`),
         reset: () => act("/api/reset"),
         retry: () => setError(null),
       }}

@@ -6,7 +6,7 @@ import type { Snapshot } from "@/db/queries";
 export type LogEntry = Snapshot["log"][number];
 
 const toneOf = (type: string) => {
-  if (/accepted|completed|counted/.test(type)) return "bg-good";
+  if (/accepted|completed|counted|passed/.test(type)) return "bg-good";
   if (/refused|rejected|failed|penalised|stopped|ignored/.test(type))
     return "bg-bad";
   return "bg-muted";

@@ -81,6 +81,8 @@ const solve = (expression: string) => {
 
 /** Follows fixed rules instead of calling an AI model, so it needs no key. */
 export const demoBrain: Brain = {
+  source: "demo",
+
   async analyse(averages) {
     const weakest = averages.reduce((a, b) => (b.percent < a.percent ? b : a));
     return { topic: weakest.topic };
@@ -102,6 +104,6 @@ export const demoBrain: Brain = {
   },
 
   async verifyQuiz(questions) {
-    return { answers: questions.map((q) => solve(q.expression)) };
+    return { answers: questions.map((q) => solve(q.expression)), mismatched: [] };
   },
 };

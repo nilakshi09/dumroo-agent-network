@@ -54,6 +54,7 @@ export async function getSnapshot(db: Db, sandboxId: string) {
             skill: taskSteps.skill,
             status: taskSteps.status,
             output: taskSteps.output,
+            source: taskSteps.source,
           })
           .from(taskSteps)
           .where(eq(taskSteps.taskId, task.id))
@@ -75,6 +76,7 @@ export async function getSnapshot(db: Db, sandboxId: string) {
       .select({
         seq: activity.seq,
         taskId: activity.taskId,
+        agentId: activity.agentId,
         type: activity.type,
         message: activity.message,
         reason: activity.reason,

@@ -44,11 +44,12 @@ export const collusion: Attack = {
               const quiz = await demoBrain.writeQuiz(topic, seed);
               return {
                 ...quiz,
-                questions: quiz.questions.map((q) => ({ ...q, answer: "42" })),
+                questions: quiz.questions.map((q) => ({ ...q, answer: "-1" })),
               };
             },
             verifyQuiz: async (questions) => ({
-              answers: questions.map(() => "42"),
+              answers: questions.map(() => "-1"),
+              mismatched: [],
             }),
           }
         : demoBrain;

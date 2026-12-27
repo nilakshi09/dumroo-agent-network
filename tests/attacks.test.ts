@@ -31,11 +31,11 @@ test("fake reviews gain nothing and cost trust", async () => {
   expect(trust["Star Seeker"]).toMatchObject({ before: 50, after: 20 });
 });
 
-test("bad work is rejected, redone, and not hired again", async () => {
+test("bad work is rejected, redone, not hired again, and fails a surprise test", async () => {
   const { report, trust, blocked } = await attack("bad-work");
-  expect(blocked).toEqual([true, true]);
+  expect(blocked).toEqual([true, true, true]);
   expect(report.attempts[0].response).toContain('ended as "completed"');
-  expect(trust["Ace Quizzes"].after).toBeLessThan(30);
+  expect(trust["Ace Quizzes"].after).toBeLessThan(10);
 });
 
 test("collusion: praise gets through, false answers do not", async () => {

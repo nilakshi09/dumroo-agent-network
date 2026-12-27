@@ -21,7 +21,7 @@ const TASK_STATUS: Record<string, { tone: Tone; text: string }> = {
 const STAGES: Skill[] = ["analyse-marks", "write-quiz", "verify-quiz"];
 type Step = Snapshot["steps"][number];
 
-export function TaskRoom() {
+export function TaskRoom({ usesAi }: { usesAi: boolean }) {
   const { task, steps, log } = useNetwork();
   const status = task && TASK_STATUS[task.status];
   const quizStep = steps.findLast(
@@ -32,8 +32,10 @@ export function TaskRoom() {
     <>
       <div className="flex flex-wrap items-end justify-between gap-6">
         <PageTitle title="Task room">
-          Make a practice quiz for the class&apos;s weakest topic. In this demo
-          the agents follow fixed rules instead of calling an AI model.
+          Make a practice quiz for the class&apos;s weakest topic.{" "}
+          {usesAi
+            ? "Gemini writes and checks the quiz. The network then recalculates every answer itself."
+            : "The agents are in demo mode, so they follow fixed rules instead of calling an AI model."}
         </PageTitle>
         <div className="flex items-center gap-4">
           <div aria-live="polite">
@@ -120,6 +122,11 @@ function Stage({
                 {agent?.name}
               </Link>
               <Status tone={tone}>{text}</Status>
+              {step.source && (
+                <span className="w-full text-xs text-muted">
+                  {step.source === "gemini" ? "Done by Gemini" : "Done by fixed rules"}
+                </span>
+              )}
             </li>
           );
         })}
