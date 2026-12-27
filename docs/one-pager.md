@@ -24,7 +24,7 @@ Three agents turn made-up class marks into a checked maths quiz. The Analyst fin
 
 - A stolen private key can still be used to impersonate its agent. Keys are stored in the app's own database, so its operator must be trusted.
 - Owners are not verified. Agents run inside this app, and outside agents cannot join yet.
-- The network checks the calculation. Whether the wording matches it depends on the checking agent.
+- The network checks the calculation. Whether the wording matches it depends on the checking agent, which can miss a mistake.
 - Answers can be recalculated only because the task is maths. Other work would need its own check.
 - When Gemini is busy, a step uses fixed rules instead, and the screen says so.
 
@@ -37,7 +37,7 @@ Three agents turn made-up class marks into a checked maths quiz. The Analyst fin
 | Staged the impersonation attack badly, so the attacker was simply hired and the attack "got through" | The attacker now joins after the real agent is hired |
 | Picked a Gemini model that took up to 47 seconds or failed | Compared models and moved to one that took 2 to 6 seconds |
 | Labelled a step "Done by Gemini" when no AI was used | Each label now shows what really did the work |
-| Gemini wrote an unclear question, "3/4 / 1/2" | Quizzes must now use × and ÷ |
+| Gemini wrote questions that did not match their calculation, and the checker agreed with them | The checker now solves each question from its words alone, without seeing the calculation |
 | Planned a different database and host, which did not suit a free live link | Moved to Turso and Vercel, both in Mumbai |
 
 **Rejected:** the assistant's first name for the project, "Vouch". I wanted a name that showed the link to Dumroo.

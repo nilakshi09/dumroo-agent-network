@@ -26,19 +26,20 @@ const mockFetch = (respond: () => Response | Promise<Response>) => {
 
 afterEach(() => vi.unstubAllGlobals());
 
-test("reads the model's answer and never sends the writer's answers", async () => {
+test("checks wording without showing the model the writer's calculation", async () => {
   const { questions } = await demoBrain.writeQuiz("Ratios", "x");
-  const verdict = { answers: ["1", "2", "3", "4", "5"], mismatched: [2] };
-  const mock = mockFetch(() => reply(verdict));
+  const answers = questions.map((q) => q.answer);
+  const mock = mockFetch(() =>
+    reply({ answers: answers.map((a, i) => (i === 1 ? "999" : a)) }),
+  );
 
-  const unanswered = questions.map(({ prompt, expression }) => ({
-    prompt,
-    expression,
-  }));
-  expect(await brain.verifyQuiz(unanswered)).toEqual(verdict);
+  expect(await brain.verifyQuiz(questions)).toEqual({
+    answers,
+    mismatched: [2],
+  });
   const body = JSON.parse(mock.mock.calls[0][1]!.body as string);
   expect(body).toMatchObject({ model: "gemini-3.5-flash-lite", store: false });
-  expect(body.input).not.toContain('"answer"');
+  expect(JSON.parse(body.input)).toEqual(questions.map((q) => q.prompt));
 });
 
 test.each([
