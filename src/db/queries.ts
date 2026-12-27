@@ -1,6 +1,6 @@
-import { asc, avg, eq, sql } from "drizzle-orm";
+import { asc, avg, desc, eq, sql } from "drizzle-orm";
 import type { Db } from "./client";
-import { agents, marks, owners } from "./schema";
+import { activity, agents, marks, owners, taskSteps, tasks } from "./schema";
 
 export function listAgents(db: Db, sandboxId: string) {
   return db
@@ -33,3 +33,45 @@ export function topicAverages(db: Db, sandboxId: string) {
     .groupBy(marks.topic)
     .orderBy(asc(percent));
 }
+
+/** Everything the page shows about the network and its latest task. */
+export async function getSnapshot(db: Db, sandboxId: string) {
+  const [task] = await db
+    .select({ id: tasks.id, title: tasks.title, status: tasks.status })
+    .from(tasks)
+    .where(eq(tasks.sandboxId, sandboxId))
+    .orderBy(sql`rowid desc`)
+    .limit(1);
+
+  const [agentRows, steps, log] = await Promise.all([
+    listAgents(db, sandboxId),
+    task
+      ? db
+          .select({
+            id: taskSteps.id,
+            skill: taskSteps.skill,
+            status: taskSteps.status,
+            output: taskSteps.output,
+            agent: agents.name,
+          })
+          .from(taskSteps)
+          .innerJoin(agents, eq(taskSteps.agentId, agents.id))
+          .where(eq(taskSteps.taskId, task.id))
+          .orderBy(sql`${taskSteps}.rowid`)
+      : [],
+    db
+      .select({
+        seq: activity.seq,
+        type: activity.type,
+        message: activity.message,
+        reason: activity.reason,
+      })
+      .from(activity)
+      .where(eq(activity.sandboxId, sandboxId))
+      .orderBy(desc(activity.seq))
+      .limit(50),
+  ]);
+  return { agents: agentRows, task: task ?? null, steps, log };
+}
+
+export type Snapshot = Awaited<ReturnType<typeof getSnapshot>>;

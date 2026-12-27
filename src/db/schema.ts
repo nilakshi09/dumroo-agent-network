@@ -125,6 +125,8 @@ export const tasks = sqliteTable(
     })
       .notNull()
       .default("pending"),
+    /** Set while one request is moving the task, so two cannot move it at once. */
+    lockedUntil: integer("locked_until"),
     createdAt: createdAt(),
   },
   (t) => [index("tasks_sandbox_idx").on(t.sandboxId)],
@@ -142,7 +144,7 @@ export const taskSteps = sqliteTable(
       .notNull()
       .references(() => agents.id, { onDelete: "cascade" }),
     skill: text("skill").$type<Skill>().notNull(),
-    status: text("status", { enum: ["running", "accepted", "rejected"] })
+    status: text("status", { enum: ["running", "accepted", "rejected", "cancelled"] })
       .notNull()
       .default("running"),
     output: text("output", { mode: "json" }).$type<unknown>(),
