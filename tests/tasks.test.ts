@@ -197,3 +197,25 @@ test("only the assigned agent can hand in work, and only the team can hire", asy
   });
   expect(await hire(db, SANDBOX, request)).toMatchObject({ ok: false });
 });
+
+test("late work costs nothing, but signing someone else's work does", async () => {
+  const { db, agent } = await createNetwork();
+  const taskId = await createTask(db, SANDBOX);
+  await run(db, taskId, undefined, 2);
+  const step = (await listSteps(db, taskId)).at(-1)!;
+  const output = await demoBrain.writeQuiz("Fractions", "x");
+  const handIn = async (id: string) =>
+    submitWork(
+      db,
+      SANDBOX,
+      await signAs(db, id, "quiz.submit", { stepId: step.id, output }),
+    );
+
+  await handIn(agent("quiz-maker-backup").id);
+  await endTask(db, SANDBOX, taskId, "stopped", "Test");
+  await handIn(agent("quiz-maker").id);
+
+  const after = await trust(db);
+  expect(after["quiz-maker-backup"]).toBe(30);
+  expect(after["quiz-maker"]).toBe(50);
+});

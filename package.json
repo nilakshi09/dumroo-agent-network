@@ -10,7 +10,12 @@
     "db:generate": "drizzle-kit generate",
     "setup": "tsx scripts/setup.ts",
     "test": "vitest run",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "attacks": "tsx scripts/attack.ts",
+    "attack:impersonation": "tsx scripts/attack.ts impersonation",
+    "attack:fake-reviews": "tsx scripts/attack.ts fake-reviews",
+    "attack:bad-work": "tsx scripts/attack.ts bad-work",
+    "attack:collusion": "tsx scripts/attack.ts collusion"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",

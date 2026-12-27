@@ -9,6 +9,10 @@ import { logActivity } from "./activity";
  */
 export const TRUST_FOR_ACCEPTED_WORK = 5;
 export const TRUST_FOR_REJECTED_WORK = -20;
+/** For signing a message that tries to take over another agent's work. */
+export const TRUST_FOR_TAKEOVER = -20;
+/** For praise an owner arranges for its own agent. Applied every time. */
+export const TRUST_FOR_SELF_PRAISE = -5;
 
 /** The most a single review can move trust, from the most trusted reviewer. */
 export const MAX_REVIEW_EFFECT = 3;
@@ -33,15 +37,30 @@ export type ReviewFacts = {
   reviewerAcceptedJobs: number;
 };
 
-export type ReviewVerdict = { counted: boolean; delta: number; reason: string };
+export type ReviewVerdict = {
+  /** Whether the rating itself was accepted. */
+  counted: boolean;
+  /** What happens to the reviewed agent's trust, including any penalty. */
+  delta: number;
+  reason: string;
+};
 
 /** Decides whether a review counts, and by how much. */
 export function judgeReview(f: ReviewFacts): ReviewVerdict {
-  const ignore = (reason: string) => ({ counted: false, delta: 0, reason });
+  const ignore = (reason: string, delta = 0) => ({
+    counted: false,
+    delta,
+    reason,
+  });
+  // One owner controls both sides, so there is no doubt about who is cheating.
+  const selfPraise = f.rating > 3 ? TRUST_FOR_SELF_PRAISE : 0;
 
-  if (f.sameAgent) return ignore("An agent cannot review itself.");
+  if (f.sameAgent) return ignore("An agent cannot review itself.", selfPraise);
   if (f.sameOwner)
-    return ignore("The reviewer and the reviewed agent have the same owner.");
+    return ignore(
+      "The reviewer and the reviewed agent have the same owner.",
+      selfPraise,
+    );
   if (!f.taskCompleted || !f.subjectWorkedOnTask || !f.reviewerDidAcceptedWork)
     return ignore("The two agents have not completed a verified task together.");
   if (f.ownerAlreadyReviewedHere)

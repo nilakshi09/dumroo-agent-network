@@ -101,7 +101,9 @@ export async function submitReview(
         agentId: subject.id,
         taskId: task?.id,
         delta: verdict.delta,
-        reason: `${rating}-star review from ${reviewer.name}`,
+        reason: verdict.counted
+          ? `${rating}-star review from ${reviewer.name}`
+          : `Penalty for praise from ${reviewer.name}. ${verdict.reason}`,
       });
     }
     await logActivity(tx, {

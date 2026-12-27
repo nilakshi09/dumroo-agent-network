@@ -33,8 +33,6 @@ test("weighs a review by the reviewer's standing", () => {
 });
 
 test.each<[string, Partial<ReviewFacts>]>([
-  ["the agent itself", { sameAgent: true }],
-  ["an agent with the same owner", { sameOwner: true }],
   ["an unfinished task", { taskCompleted: false }],
   ["a reviewer without accepted work", { reviewerDidAcceptedWork: false }],
   ["a task the subject was not on", { subjectWorkedOnTask: false }],
@@ -44,6 +42,17 @@ test.each<[string, Partial<ReviewFacts>]>([
     counted: false,
     delta: 0,
   });
+});
+
+test("an owner praising its own agent is penalised, not rewarded", () => {
+  for (const cheat of [{ sameAgent: true }, { sameOwner: true }]) {
+    expect(judgeReview({ ...honest, ...cheat })).toMatchObject({
+      counted: false,
+      delta: -5,
+    });
+    // Harsh words between an owner's own agents are ignored, not punished.
+    expect(judgeReview({ ...honest, ...cheat, rating: 1 }).delta).toBe(0);
+  }
 });
 
 test("rewards accepted work, punishes rejected work, and settles once", async () => {

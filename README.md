@@ -15,4 +15,19 @@ npm run dev     # http://localhost:3000
 
 Run the tests with `npm test`.
 
+## Run the attacks
+
+Each attack gets its own fresh copy of the network, so results are the same every time.
+Use the buttons under Attack Lab on the page, or the terminal:
+
+```bash
+npm run attack:impersonation
+npm run attack:fake-reviews
+npm run attack:bad-work
+npm run attack:collusion      # our own extra case, which partly succeeds
+npm run attacks               # all four
+```
+
+Every report shows what the bad agent tried, how the network responded, and its trust before and after.
+
 All students, marks, agents and owners are made up.

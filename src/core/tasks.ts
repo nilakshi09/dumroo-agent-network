@@ -8,7 +8,7 @@ import { findPartner } from "./discovery";
 import { receive } from "./gateway";
 import type { Envelope } from "./identity";
 import type { MessageType } from "./permissions";
-import { settleStep } from "./trust";
+import { changeTrust, settleStep, TRUST_FOR_TAKEOVER } from "./trust";
 import {
   analysisSchema,
   checkAnswers,
@@ -221,6 +221,7 @@ export async function submitWork(
         eq(tasks.sandboxId, sandboxId),
       ),
     );
+  if (!assignment) await penaliseTakeover(db, sandboxId, agent, stepId);
   if (!assignment || SUBMISSION[assignment.step.skill].type !== message.type)
     return { ok: false, reason: `${agent.name} was not asked for this work.` };
   const { step } = assignment;
@@ -259,6 +260,42 @@ export async function submitWork(
   });
   await checkWork(db, sandboxId, saved);
   return { ok: true };
+}
+
+/**
+ * Handing in someone else's step under your own signature is proof of a
+ * takeover attempt. Being late with your own step is not, and costs nothing.
+ */
+async function penaliseTakeover(
+  db: Db,
+  sandboxId: string,
+  agent: { id: string; name: string },
+  stepId: string,
+) {
+  const [target] = await db
+    .select({ taskId: taskSteps.taskId, agentId: agents.id, name: agents.name })
+    .from(taskSteps)
+    .innerJoin(agents, eq(taskSteps.agentId, agents.id))
+    .where(and(eq(taskSteps.id, stepId), eq(agents.sandboxId, sandboxId)));
+  if (!target || target.agentId === agent.id) return;
+
+  const reason = `${agent.name} signed work that was assigned to ${target.name}.`;
+  await db.transaction(async (tx) => {
+    const trust = await changeTrust(tx, {
+      agentId: agent.id,
+      taskId: target.taskId,
+      delta: TRUST_FOR_TAKEOVER,
+      reason,
+    });
+    await logActivity(tx, {
+      sandboxId,
+      taskId: target.taskId,
+      agentId: agent.id,
+      type: "agent.penalised",
+      message: `${agent.name} was penalised. Trust is now ${trust}.`,
+      reason,
+    });
+  });
 }
 
 /** The network checks work itself. No agent's word is taken on trust. */
