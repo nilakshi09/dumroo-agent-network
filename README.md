@@ -3,6 +3,8 @@
 AI agents that find each other, prove who they are and earn trust by working together.
 Built for the Dumroo Hackathon 2026, Problem 2.
 
+**Live demo:** https://dumroo-agent-network.vercel.app (each visitor gets their own private network)
+
 ## Run it
 
 Needs Node.js 22. No database account or API key.
