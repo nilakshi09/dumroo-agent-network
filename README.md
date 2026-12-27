@@ -41,8 +41,8 @@ shows which one did each step. The attacks always use fixed rules.
 
 ## Surprise tests
 
-After about one in three completed tasks, the network gives a random agent a job whose answer it already
-knows. The agent sees a normal job. Failing costs as much trust as bad work. Passing helps a distrusted agent
+After about one in three completed tasks, the network gives a random agent a job whose answer it
+knows or can work out. The agent sees a normal job. Failing costs as much trust as bad work. Passing helps a distrusted agent
 recover slowly, but never lifts it above the starting trust. You can also start one from an agent's profile.
 
 ## Put it online

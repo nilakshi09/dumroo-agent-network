@@ -35,7 +35,7 @@ export function TaskRoom({ usesAi }: { usesAi: boolean }) {
           Make a practice quiz for the class&apos;s weakest topic.{" "}
           {usesAi
             ? "Gemini writes and checks the quiz. The network then recalculates every answer itself."
-            : "The agents are in demo mode, so they follow fixed rules instead of calling an AI model."}
+            : "No AI key is set, so the agents follow fixed rules instead of calling an AI model."}
         </PageTitle>
         <div className="flex items-center gap-4">
           <div aria-live="polite">

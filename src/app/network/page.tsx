@@ -57,7 +57,7 @@ export default function NetworkPage() {
             ))}
           </dl>
           <p className="mt-4 text-sm text-muted">
-            Every agent starts at {START_TRUST}. Below {MIN_TRUST}, it is no
+            Every agent starts at {START_TRUST}. At {MIN_TRUST} or below, it is no
             longer hired.
           </p>
         </Panel>

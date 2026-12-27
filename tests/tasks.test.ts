@@ -222,3 +222,9 @@ test("late work costs nothing, but signing someone else's work does", async () =
   expect(after["quiz-maker-backup"]).toBe(30);
   expect(after["quiz-maker"]).toBe(50);
 });
+
+test("pressing Run twice starts one task", async () => {
+  const { db } = await createNetwork();
+  const first = await createTask(db, SANDBOX);
+  expect(await createTask(db, SANDBOX)).toBe(first);
+});

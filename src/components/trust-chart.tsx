@@ -66,7 +66,7 @@ export function TrustChart({ history }: { history: Snapshot["trustHistory"] }) {
             className="absolute left-0 translate-y-1 text-xs text-muted"
             style={{ top: `${y(MIN_TRUST)}%` }}
           >
-            Not hired below {MIN_TRUST}
+            Not hired at {MIN_TRUST} or below
           </span>
           {points.map((point, i) => (
             <span

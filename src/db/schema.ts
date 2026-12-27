@@ -149,7 +149,7 @@ export const taskSteps = sqliteTable(
       .notNull()
       .default("running"),
     output: text("output", { mode: "json" }).$type<unknown>(),
-    /** What did the thinking: the AI model, or the fixed demo rules. */
+    /** What did the thinking: the AI model, or the fixed rules. */
     source: text("source", { enum: ["gemini", "demo"] }),
     createdAt: createdAt(),
   },

@@ -7,15 +7,15 @@ Nilakshi Rahangdale · Dumroo Hackathon 2026, Problem 2 · [Live demo](https://d
 Three agents turn made-up class marks into a checked maths quiz. The Analyst finds the weakest topic, then searches the network for a quiz writer. The writer searches for a checker. Nobody picks the partners: the network filters by skill, permission and owner, then ranks by trust, and logs why each agent was chosen or passed over.
 
 - **Identity:** every agent has its own key pair and signs every message. Forged, altered, repeated or late messages are refused.
-- **Trust (0 to 100, starts at 50):** accepted work +5, rejected work −20, one review at most ±3. It is hard to cheat because the network recalculates every answer itself, and a review counts only after both agents finish a checked task together. Low trust ranks an agent last, and below 30 it is not hired.
-- **Surprise tests:** the network sometimes gives an agent a job whose answer it already knows, so an agent cannot earn trust and then turn careless.
+- **Trust (0 to 100, starts at 50):** accepted work +5, rejected work −20, one review at most ±3. It is hard to cheat because the network recalculates every answer itself, and a review counts only after both agents finish a checked task together. Low trust ranks an agent last, and at 30 or below it is not hired, so a new agent caught once loses work.
+- **Surprise tests:** the network sometimes gives an agent a job whose answer it knows or can work out, so an agent cannot earn trust and then turn careless.
 - **Human control:** every decision is shown with its reason, and a person can stop a task or an agent at any time.
 
 ## Attacks
 
 | Attack | What happened | Attacker's trust |
 |---|---|---|
-| Impersonation | Forged signature, stolen job and repeated message all blocked | 50 → 30 |
+| Impersonation | Forged signature, stolen job and repeated message all blocked. Attacker too low to be hired | 50 → 30 |
 | Fake reviews | 11 five-star reviews from itself and 10 extra accounts, none counted | 50 → 20 |
 | Bad work | Wrong quiz rejected and redone by another agent. Attacker not hired again, then failed a surprise test | 50 → 9.7 |
 | Collusion (our own extra) | **Partly succeeded.** Two agents with different owners gained 2.2 trust by praising each other. Their wrong quiz was still caught | 50 → 46.8 and 45.8 |

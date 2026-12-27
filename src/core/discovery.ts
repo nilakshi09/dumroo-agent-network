@@ -40,8 +40,8 @@ function whyNot(agent: Candidate, search: Search): string | null {
     return "already failed this piece of work";
   if (search.avoidOwnerIds.includes(agent.ownerId))
     return "shares an owner with an agent already on this task";
-  if (agent.trust < MIN_TRUST)
-    return `trust ${agent.trust} is below the minimum of ${MIN_TRUST}`;
+  if (agent.trust <= MIN_TRUST)
+    return `trust ${agent.trust} is too low. It must be above ${MIN_TRUST}`;
   return null;
 }
 

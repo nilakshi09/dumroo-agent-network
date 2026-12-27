@@ -3,7 +3,7 @@ import type { Db } from "@/db/client";
 import { BrainUnavailable, type Brain } from "./brain";
 import { demoBrain } from "./demo-brain";
 
-/** Lets an agent do its work, falling back to demo rules if the model is down. */
+/** Lets an agent do its work, falling back to fixed rules if the model is down. */
 export async function think(
   db: Db,
   context: {
@@ -23,7 +23,7 @@ export async function think(
       taskId: context.taskId,
       agentId: context.agent.id,
       type: "model.unavailable",
-      message: `${context.agent.name} switched to demo rules for this step`,
+      message: `${context.agent.name} switched to fixed rules for this step`,
       reason: error.message,
     });
     return { output: await work(demoBrain), source: "demo" };

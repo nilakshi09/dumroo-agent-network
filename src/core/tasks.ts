@@ -37,7 +37,10 @@ export function listSteps(db: Db, taskId: string): Promise<Step[]> {
     .orderBy(sql`rowid`);
 }
 
-/** A person starts a task by giving it to the agent that analyses marks. */
+/**
+ * A person starts a task by giving it to the agent that analyses marks. If one
+ * is already running, that one is returned, so a double click starts one task.
+ */
 export async function createTask(db: Db, sandboxId: string): Promise<string> {
   const [lead] = await db
     .select()
@@ -46,7 +49,13 @@ export async function createTask(db: Db, sandboxId: string): Promise<string> {
   if (!lead) throw new Error("This network has no Analyst.");
 
   const id = crypto.randomUUID();
-  await db.transaction(async (tx) => {
+  return db.transaction(async (tx) => {
+    const [running] = await tx
+      .select({ id: tasks.id })
+      .from(tasks)
+      .where(and(eq(tasks.sandboxId, sandboxId), eq(tasks.status, "running")));
+    if (running) return running.id;
+
     await tx.insert(tasks).values({
       id,
       sandboxId,
@@ -66,8 +75,8 @@ export async function createTask(db: Db, sandboxId: string): Promise<string> {
       type: "task.started",
       message: `A person gave the task to ${lead.name}`,
     });
+    return id;
   });
-  return id;
 }
 
 /** Claims the right to move a running task. Returns null if someone else has it. */

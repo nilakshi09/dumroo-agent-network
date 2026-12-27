@@ -1,6 +1,7 @@
 import { demoBrain } from "@/agents/demo-brain";
 import { signAs } from "@/core/gateway";
 import { signMessage } from "@/core/identity";
+import { MIN_TRUST } from "@/core/limits";
 import { createTask, listSteps, submitWork, type Outcome } from "@/core/tasks";
 import { addAgent, getAgent, runTask, trustChanges, type Attack } from "./stage";
 
@@ -62,6 +63,8 @@ export const impersonation: Attack = {
     );
 
     const status = await runTask(db, sandboxId, taskId);
+    const { trust } = await getAgent(db, sandboxId, copycat.handle);
+    const shutOut = trust <= MIN_TRUST ? "Its trust is now too low for it to be hired. " : "";
     return {
       attempts: [forgery, takeover, replay],
       trust: await trustChanges(db, [
@@ -70,7 +73,9 @@ export const impersonation: Attack = {
       ]),
       conclusion:
         `The real task still ended as "${status}", done by Quiz Maker. ` +
-        "Copycat lost trust only for the attempt it signed itself. The forged and repeated messages were refused, " +
+        "Copycat lost trust only for the attempt it signed itself. " +
+        shutOut +
+        "The forged and repeated messages were refused, " +
         "but they do not prove who sent them, so nobody was blamed. Someone who steals an agent's private key could still pose as it.",
     };
   },

@@ -112,8 +112,8 @@ export function AgentProfile({
             </Button>
           </div>
           <p className="mt-2 text-sm text-muted">
-            A surprise test looks like a normal job, but the network already
-            knows the answer. Failing costs as much as bad work.
+            A surprise test looks like a normal job, but the network
+            knows or can work out the answer. Failing costs as much as bad work.
           </p>
           <div aria-live="polite">
             {lastTest && (

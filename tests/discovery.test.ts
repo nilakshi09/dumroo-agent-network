@@ -35,7 +35,7 @@ test.each([
   ["missing permission", { permissions: [] }],
   ["stopped", { status: "stopped" as const }],
   ["same owner as the seeker", { ownerId: "seeker" }],
-  ["low trust", { trust: 29.9 }],
+  ["trust at the limit", { trust: 30 }],
 ])("never picks an agent with: %s", (_, over) => {
   expect(choosePartner([quizAgent(over)], search).chosen).toBeNull();
 });

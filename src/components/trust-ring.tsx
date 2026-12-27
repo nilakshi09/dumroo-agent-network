@@ -11,7 +11,7 @@ export function TrustRing({
   trust: number;
   size?: "md" | "lg";
 }) {
-  const low = trust < MIN_TRUST;
+  const low = trust <= MIN_TRUST;
   return (
     <span
       role="img"
