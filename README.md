@@ -35,6 +35,13 @@ After about one in three completed tasks, the network gives a random agent a job
 knows. The agent sees a normal job. Failing costs as much trust as bad work. Passing helps a distrusted agent
 recover slowly, but never lifts it above the starting trust. You can also start one from an agent's profile.
 
+## Put it online
+
+The live version runs on Vercel with a Turso database, both on free plans. Import the repository in Vercel and
+set `DATABASE_URL`, `DATABASE_AUTH_TOKEN` and, for AI mode, `GEMINI_API_KEY`. Each deployment creates or updates
+the tables itself. `vercel.json` keeps the app in Mumbai, next to the database, because a task makes many
+small database calls. If your database is elsewhere, change `regions` to match.
+
 ## Run the attacks
 
 Each attack gets its own fresh copy of the network, so results are the same every time.
