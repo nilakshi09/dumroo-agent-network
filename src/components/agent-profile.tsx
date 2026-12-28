@@ -137,7 +137,7 @@ export function AgentProfile({
                 {history.toReversed().map((event) => (
                   <li
                     key={event.id}
-                    className="grid grid-cols-[1fr_auto_3rem] items-baseline gap-x-4 py-2.5 text-sm"
+                    className="row-hover grid grid-cols-[1fr_auto_3rem] items-baseline gap-x-4 py-2.5 text-sm"
                   >
                     <span>{event.reason}</span>
                     <span

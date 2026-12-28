@@ -1,13 +1,13 @@
 import type { ComponentProps, ReactNode } from "react";
 
 const VARIANTS = {
-  primary: "bg-accent text-on-accent hover:bg-accent/85",
-  secondary: "border border-line bg-surface hover:bg-raised",
-  danger: "border border-bad/60 text-bad hover:bg-bad/10",
+  primary: "bg-accent text-on-accent hover:brightness-110",
+  secondary: "border border-line bg-surface hover:border-muted hover:bg-raised",
+  danger: "border border-bad/60 text-bad hover:border-bad hover:bg-bad/15",
 };
 
 export function buttonClass(variant: keyof typeof VARIANTS = "secondary") {
-  return `inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 ${VARIANTS[variant]}`;
+  return `inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 ${VARIANTS[variant]}`;
 }
 
 export function Button({
@@ -36,7 +36,7 @@ export type Tone = keyof typeof TONES;
 export function Status({ tone, children }: { tone: Tone; children: ReactNode }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 text-sm whitespace-nowrap ${TONES[tone].text}`}
+      className={`inline-flex items-center gap-1.5 align-bottom text-sm whitespace-nowrap ${TONES[tone].text}`}
     >
       <svg
         viewBox="0 0 16 16"

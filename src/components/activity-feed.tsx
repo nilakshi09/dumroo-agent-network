@@ -45,7 +45,7 @@ export function ActivityFeed() {
             type="button"
             aria-pressed={selected === i}
             onClick={() => setSelected(i)}
-            className="min-h-11 rounded-full border border-line px-4 text-sm text-muted transition-colors hover:text-ink aria-pressed:border-accent aria-pressed:text-ink"
+            className="min-h-11 rounded-full border border-line px-4 text-sm text-muted transition-colors hover:border-muted hover:bg-surface hover:text-ink aria-pressed:border-accent aria-pressed:text-ink"
           >
             {label}
           </button>

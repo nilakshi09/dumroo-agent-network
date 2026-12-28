@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import type { Skill } from "@/db/schema";
 import { useNetwork } from "./network-provider";
 import { TrustRing } from "./trust-ring";
@@ -23,10 +23,12 @@ const LINE_STYLE = {
 
 /**
  * Agents in the order work reaches them: left to right on wide screens, top to
- * bottom on phones. Lines show who hired whom for the latest task.
+ * bottom on phones. Lines show who hired whom for the latest task. Pointing at
+ * an agent brings out everyone it could work with.
  */
 export function NetworkGraph() {
   const { agents, steps, task } = useNetwork();
+  const [pointedAt, setPointedAt] = useState<string | null>(null);
 
   // Position along the flow (0-100) and across it.
   const place = new Map<string, { along: number; across: number }>();
@@ -101,7 +103,7 @@ export function NetworkGraph() {
             y2={b.y}
             strokeWidth="2"
             vectorEffect="non-scaling-stroke"
-            className={LINE_STYLE[status]}
+            className={`transition-[stroke] duration-200 ${status === "possible" && (from === pointedAt || to === pointedAt) ? "stroke-muted" : LINE_STYLE[status]}`}
           />
         );
       })}
@@ -131,7 +133,11 @@ export function NetworkGraph() {
             >
               <Link
                 href={`/agents/${agent.handle}`}
-                className={`flex flex-col items-center gap-2 rounded-xl border bg-surface p-3 text-center transition-colors hover:bg-raised md:flex-row md:gap-3 md:text-left ${tone === "active" ? "border-accent" : "border-line"}`}
+                onPointerEnter={() => setPointedAt(agent.id)}
+                onPointerLeave={() => setPointedAt(null)}
+                onFocus={() => setPointedAt(agent.id)}
+                onBlur={() => setPointedAt(null)}
+                className={`flex flex-col items-center gap-2 rounded-xl border bg-surface p-3 text-center transition duration-200 hover:-translate-y-0.5 hover:border-accent hover:bg-raised md:flex-row md:gap-3 md:text-left ${tone === "active" ? "border-accent" : "border-line"}`}
               >
                 <TrustRing trust={agent.trust} />
                 <span className="min-w-0">

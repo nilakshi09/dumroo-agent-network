@@ -21,9 +21,9 @@ export function SiteHeader() {
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 px-4 sm:px-6">
         <Link
           href="/"
-          className="flex min-h-12 items-center gap-2.5 font-display text-lg font-semibold"
+          className="group flex min-h-12 items-center gap-2.5 font-display text-lg font-semibold"
         >
-          <svg viewBox="0 0 32 32" className="size-6" aria-hidden>
+          <svg viewBox="0 0 32 32" className="size-6 transition-transform duration-200 group-hover:scale-110" aria-hidden>
             <path d="M6 16 24 7M6 16l18 9" className="stroke-accent" strokeWidth="2.5" />
             <circle cx="7" cy="16" r="5" className="fill-accent" />
             <circle cx="25" cy="7" r="4" className="fill-ink" />
@@ -45,7 +45,7 @@ export function SiteHeader() {
               key={href}
               href={href}
               aria-current={pathname === href ? "page" : undefined}
-              className="flex min-h-12 items-center border-b-2 border-transparent px-2 text-sm whitespace-nowrap text-muted transition-colors hover:text-ink aria-[current=page]:border-accent aria-[current=page]:text-ink sm:px-3"
+              className="flex min-h-12 items-center border-b-2 border-transparent px-2 text-sm whitespace-nowrap text-muted transition-colors hover:border-muted hover:text-ink aria-[current=page]:border-accent aria-[current=page]:text-ink sm:px-3"
             >
               {label}
             </Link>

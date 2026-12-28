@@ -97,7 +97,7 @@ function Stage({
   const active = attempts.at(-1)?.status === "running";
   return (
     <li
-      className={`rounded-2xl border bg-surface p-5 transition-colors ${active ? "border-accent" : "border-line"}`}
+      className={`card-hover rounded-2xl border bg-surface p-5 ${active ? "border-accent" : "border-line"}`}
     >
       <h2 className="font-semibold">
         <span className="text-muted tabular-nums">{number}.</span>{" "}
@@ -117,7 +117,7 @@ function Stage({
             >
               <Link
                 href={`/agents/${agent?.handle}`}
-                className="underline decoration-line underline-offset-4 hover:decoration-accent"
+                className="underline decoration-line underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
               >
                 {agent?.name}
               </Link>
@@ -158,7 +158,7 @@ function QuizSheet({ quiz }: { quiz: Quiz }) {
         {quiz.questions.map((question, i) => (
           <li
             key={question.expression}
-            className="grid grid-cols-[auto_1fr_auto] items-baseline gap-x-3 py-3"
+            className="row-hover grid grid-cols-[auto_1fr_auto] items-baseline gap-x-3 py-3"
           >
             <span className="text-muted tabular-nums">{i + 1}.</span>
             <span>{question.prompt}</span>

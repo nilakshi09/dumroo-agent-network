@@ -55,7 +55,11 @@ export function AttackLab({ attacks }: { attacks: AttackInfo[] }) {
         {attacks.map((attack) => {
           const report = reports[attack.id];
           return (
-            <Panel key={attack.id} aria-labelledby={`${attack.id}-title`}>
+            <Panel
+              key={attack.id}
+              className="card-hover"
+              aria-labelledby={`${attack.id}-title`}
+            >
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <h2 id={`${attack.id}-title`} className="text-xl font-semibold">
@@ -87,9 +91,9 @@ export function AttackLab({ attacks }: { attacks: AttackInfo[] }) {
 function Report({ report }: { report: AttackReport }) {
   return (
     <div className="mt-5 grid gap-x-10 gap-y-6 border-t border-line pt-5 lg:grid-cols-[3fr_2fr]">
-      <ol className="space-y-5">
+      <ol className="space-y-1">
         {report.attempts.map(({ tried, response, blocked }) => (
-          <li key={tried}>
+          <li key={tried} className="row-hover rounded-lg py-2">
             <Status tone={blocked ? "good" : "bad"}>
               {blocked ? "Blocked" : "Got through"}
             </Status>

@@ -50,7 +50,7 @@ export default function NetworkPage() {
           <h2 className="text-xl font-semibold">What moves trust</h2>
           <dl className="mt-4 divide-y divide-line">
             {RULES.map(([event, change]) => (
-              <div key={event} className="flex justify-between gap-4 py-2.5">
+              <div key={event} className="row-hover flex justify-between gap-4 py-2.5">
                 <dt>{event}</dt>
                 <dd className="font-medium tabular-nums">{change}</dd>
               </div>

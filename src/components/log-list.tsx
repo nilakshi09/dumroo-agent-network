@@ -33,9 +33,9 @@ function Clock({ at }: { at: number }) {
 
 export function LogList({ entries }: { entries: LogEntry[] }) {
   return (
-    <ol className="space-y-5">
+    <ol className="space-y-1">
       {entries.map((entry) => (
-        <li key={entry.seq} className="grid grid-cols-[auto_1fr] gap-x-3">
+        <li key={entry.seq} className="row-hover grid grid-cols-[auto_1fr] gap-x-3 rounded-lg py-2">
           <span
             aria-hidden
             className={`mt-2 size-2 rounded-full ${toneOf(entry.type)}`}
