@@ -40,4 +40,7 @@ Three agents turn made-up class marks into a checked maths quiz. The Analyst fin
 | Gemini wrote questions that did not match their calculation, and the checker agreed with them | The checker now solves each question from its words alone, without seeing the calculation |
 | Planned a different database and host, which did not suit a free live link | Moved to Turso and Vercel, both in Mumbai |
 
-**Rejected:** the assistant's first name for the project, "Vouch". I wanted a name that showed the link to Dumroo.
+**What we rejected, and why:**
+
+- **Making the checker write out its working first.** It sounded safer, but in tests it caught 7 of 12 wrong questions instead of 10.
+- **The name "Vouch".** I wanted a name that showed the link to Dumroo, so the project is dumroo-agent-network.
